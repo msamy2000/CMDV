@@ -33,7 +33,7 @@ public final class StatusBarController: NSObject {
         } else {
             button.title = "📋"
         }
-        button.toolTip = "CMDV Clipboard History (⇧⌘V)"
+        button.toolTip = nil
         button.target = self
         button.action = #selector(handleStatusBarClick(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
