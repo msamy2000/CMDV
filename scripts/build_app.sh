@@ -55,30 +55,10 @@ else
     INSTALLED_PATH="$USER_APP"
 fi
 
-LAUNCH_AGENTS_DIR="$HOME/Library/LaunchAgents"
-mkdir -p "$LAUNCH_AGENTS_DIR"
-PLIST_PATH="$LAUNCH_AGENTS_DIR/com.cmdv.app.plist"
-
-cat > "$PLIST_PATH" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-    <key>Label</key>
-    <string>com.cmdv.app</string>
-    <key>ProgramArguments</key>
-    <array>
-        <string>$INSTALLED_PATH/Contents/MacOS/CMDV</string>
-    </array>
-    <key>RunAtLoad</key>
-    <true/>
-    <key>KeepAlive</key>
-    <false/>
-    <key>ProcessType</key>
-    <string>Interactive</string>
-</dict>
-</plist>
-EOF
+# Remove legacy LaunchAgent plist if present (CMDV uses native SMAppService)
+PLIST_PATH="$HOME/Library/LaunchAgents/com.cmdv.app.plist"
+launchctl bootout "gui/$(id -u)" "$PLIST_PATH" 2>/dev/null || true
+rm -f "$PLIST_PATH"
 
 # Launch the app immediately for the user
 open "$INSTALLED_PATH" || true
@@ -86,4 +66,3 @@ open "$INSTALLED_PATH" || true
 echo "==> Build & Installation complete:"
 echo "    Workspace bundle: $APP_BUNDLE"
 echo "    Installed bundle: $INSTALLED_PATH"
-echo "    LaunchAgent:      $PLIST_PATH"

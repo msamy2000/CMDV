@@ -39,10 +39,13 @@ public final class LaunchAtLoginManager: ObservableObject {
 
     public func setEnabled(_ enabled: Bool) {
         if enabled {
-            // 1. Attempt native SMAppService registration
-            try? SMAppService.mainApp.register()
-            // 2. Also write LaunchAgent plist so ad-hoc signed /Applications/CMDV.app starts reliably on login
-            writeLaunchAgentPlist()
+            // Prefer native SMAppService registration; only fall back to LaunchAgent plist if it fails
+            do {
+                try SMAppService.mainApp.register()
+                removeLaunchAgentPlist()
+            } catch {
+                writeLaunchAgentPlist()
+            }
         } else {
             try? SMAppService.mainApp.unregister()
             removeLaunchAgentPlist()
